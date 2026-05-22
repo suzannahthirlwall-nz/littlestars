@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LittleStars</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7F77DD" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LittleStars" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-bg: #ffffff;
+      --color-bg2: #f5f5f3;
+      --color-bg3: #eeede8;
+      --color-text: #1a1a1a;
+      --color-text2: #555;
+      --color-text3: #999;
+      --color-border: rgba(0,0,0,0.12);
+      --color-border2: rgba(0,0,0,0.22);
+      --color-purple: #7F77DD;
+      --color-purple-dark: #3C3489;
+      --color-purple-light: #EEEDFE;
+      --color-amber: #EF9F27;
+      --color-amber-dark: #BA7517;
+      --color-amber-light: #FAEEDA;
+      --color-green-light: #EAF3DE;
+      --color-green: #3B6D11;
+      --color-green-mid: #97C459;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-bg: #1c1c1e;
+        --color-bg2: #2c2c2e;
+        --color-bg3: #3a3a3c;
+        --color-text: #f0f0f0;
+        --color-text2: #aaa;
+        --color-text3: #666;
+        --color-border: rgba(255,255,255,0.1);
+        --color-border2: rgba(255,255,255,0.2);
+        --color-purple-light: #2a2860;
+        --color-amber-light: #3a2a0a;
+        --color-green-light: #1a2e0a;
+      }
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--color-bg3); color: var(--color-text); min-height: 100vh; }
+    .app { max-width: 680px; margin: 0 auto; padding: 1rem; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .logo { font-size: 20px; font-weight: 600; color: var(--color-text); }
+    .logo span { color: var(--color-purple); }
+    .view-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tab { padding: 6px 12px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border2); background: transparent; color: var(--color-text2); cursor: pointer; font-size: 13px; transition: all 0.15s; }
+    .tab.active { background: var(--color-bg); color: var(--color-text); border-color: var(--color-border2); }
+    .kids-row { display: flex; gap: 10px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .kid-card { flex: 1; min-width: 130px; background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 12px; cursor: pointer; transition: all 0.15s; }
+    .kid-card.selected { border: 2px solid var(--color-purple); }
+    .kid-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 6px; }
+    .kid-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .kid-stars { font-size: 12px; color: var(--color-text2); }
+    .star-count { font-weight: 600; color: var(--color-amber-dark); }
+    .goal-img-small { width: 32px; height: 32px; border-radius: var(--radius-md); object-fit: cover; margin-bottom: 5px; }
+    .goal-bar-wrap { margin-top: 7px; background: var(--color-bg2); border-radius: 99px; height: 6px; overflow: hidden; }
+    .goal-bar { height: 100%; border-radius: 99px; background: var(--color-amber); transition: width 0.4s ease; }
+    .goal-label { font-size: 10px; color: var(--color-text3); margin-top: 3px; }
+    .add-kid-btn { flex: 1; min-width: 130px; background: transparent; border: 0.5px dashed var(--color-border2); border-radius: var(--radius-lg); padding: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; color: var(--color-text3); font-size: 13px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .section-title { font-size: 15px; font-weight: 600; }
+    .add-btn { padding: 6px 11px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border2); background: transparent; color: var(--color-text2); cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+    .tasks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+    .task-card { background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 13px; display: flex; flex-direction: column; gap: 7px; }
+    .task-card.done { opacity: 0.5; }
+    .task-card.pending-approval { border-color: var(--color-amber); background: var(--color-amber-light); }
+    .task-emoji { font-size: 24px; }
+    .task-name { font-size: 14px; font-weight: 600; }
+    .task-stars-label { font-size: 12px; color: var(--color-amber-dark); font-weight: 600; }
+    .check-btn { padding: 7px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border2); background: transparent; cursor: pointer; font-size: 13px; color: var(--color-text2); display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .check-btn:active { background: var(--color-green-light); color: var(--color-green); }
+    .approve-btn { padding: 7px 10px; border-radius: var(--radius-md); border: 0.5px solid var(--color-amber); background: var(--color-amber-light); color: var(--color-amber-dark); cursor: pointer; font-size: 12px; }
+    .reject-btn { padding: 7px 10px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border); background: transparent; color: var(--color-text2); cursor: pointer; font-size: 12px; }
+    .badge-pill { display: inline-block; padding: 3px 9px; border-radius: var(--radius-md); font-size: 11px; font-weight: 600; }
+    .badge-pending { background: var(--color-amber-light); color: var(--color-amber-dark); }
+    .badge-done { background: var(--color-green-light); color: var(--color-green); }
+    .achievement-card { background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 12px 15px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .achievement-icon { font-size: 22px; }
+    .achievement-title { font-size: 13px; font-weight: 600; }
+    .achievement-desc { font-size: 11px; color: var(--color-text2); }
+    .history-item { background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 7px; }
+    .hi-stars { color: var(--color-amber-dark); font-weight: 600; }
+    .hi-date { font-size: 11px; color: var(--color-text3); margin-top: 2px; }
+    .parent-card { background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+    .modal { background: var(--color-bg); border-radius: var(--radius-lg); border: 0.5px solid var(--color-border); padding: 1.5rem; width: 100%; max-width: 340px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 1rem; }
+    .modal input { width: 100%; margin-bottom: 10px; padding: 9px 11px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border2); background: var(--color-bg2); color: var(--color-text); font-size: 14px; }
+    .modal-btns { display: flex; gap: 8px; margin-top: 6px; }
+    .modal-btns button { flex: 1; padding: 9px; border-radius: var(--radius-md); font-size: 14px; cursor: pointer; border: 0.5px solid var(--color-border); }
+    .btn-primary { background: var(--color-purple); color: #fff; border-color: var(--color-purple) !important; font-weight: 600; }
+    .btn-cancel { background: transparent; color: var(--color-text2); }
+    .field-label { font-size: 12px; color: var(--color-text2); margin-bottom: 4px; }
+    .upload-area { border: 0.5px dashed var(--color-border2); border-radius: var(--radius-md); padding: 12px; text-align: center; cursor: pointer; color: var(--color-text3); font-size: 13px; margin-bottom: 10px; background: var(--color-bg2); }
+    .goal-preview { width: 60px; height: 60px; object-fit: cover; border-radius: var(--radius-md); display: block; margin: 0 auto 10px; }
+    .avatar-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--color-purple-dark); color: var(--color-purple-light); padding: 10px 20px; border-radius: var(--radius-lg); font-size: 13px; z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+    .toast.show { opacity: 1; }
+    .empty { color: var(--color-text3); font-size: 14px; padding: 1rem 0; text-align: center; }
+    #shooting-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; display: none; }
+    .task-actions { display: flex; gap: 6px; }
+    .install-banner { background: var(--color-purple-light); border: 0.5px solid var(--color-purple); border-radius: var(--radius-lg); padding: 12px 15px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--color-purple-dark); }
+    .install-banner button { padding: 6px 14px; border-radius: var(--radius-md); border: none; background: var(--color-purple); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+<canvas id="shooting-canvas"></canvas>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const AVATARS = ['🐻','🦊','🐱','🐶','🐸','🦄','🐼','🦁'];
+const COLORS = ['#FAEEDA','#E1F5EE','#EEEDFE','#FAECE7','#EAF3DE','#E6F1FB'];
+const SK = 'littlestars_v1';
+
+const DEFAULT = {
+  view: 'tasks', selectedKid: 0,
+  kids: [
+    { name:'Mia', avatar:'🦄', color:'#EEEDFE', stars:14, goal:20, goalName:'New toy', goalImg:null, history:[{task:'Made bed',stars:2,date:'Today'},{task:'Set table',stars:1,date:'Today'}] },
+    { name:'Leo', avatar:'🐻', color:'#FAEEDA', stars:9, goal:15, goalName:'Book', goalImg:null, history:[{task:'Tidied room',stars:3,date:'Today'}] }
+  ],
+  tasks:[
+    {id:1,name:'Make bed',emoji:'🛏️',stars:2,status:{}},
+    {id:2,name:'Set the table',emoji:'🍽️',stars:1,status:{}},
+    {id:3,name:'Tidy room',emoji:'🧹',stars:3,status:{}},
+    {id:4,name:'Read 20 min',emoji:'📚',stars:2,status:{}},
+    {id:5,name:'Feed the pet',emoji:'🐾',stars:3,status:{}},
+    {id:6,name:'Help with dishes',emoji:'🫧',stars:2,status:{}}
+  ]
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULT));
+let modal = null, newKid = emptyKid(), newTask = emptyTask(), editKid = null, editKidIdx = -1;
+let deferredPrompt = null;
+
+function emptyKid() { return { name:'', avatar:'🐱', color:'#EAF3DE', goal:20, goalName:'', goalImg:null }; }
+function emptyTask() { return { name:'', emoji:'⭐', stars:1 }; }
+
+function load() {
+  try { const s = localStorage.getItem(SK); if (s) state = JSON.parse(s); } catch(e) {}
+}
+function save() {
+  try { localStorage.setItem(SK, JSON.stringify(state)); } catch(e) {}
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function shootingStars() {
+  const c = document.getElementById('shooting-canvas');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  c.style.display = 'block';
+  const ctx = c.getContext('2d');
+  const emojis = ['⭐','🌟','✨','💫','🌠'];
+  const stars = Array.from({length:30}, () => ({
+    x: Math.random() * c.width, y: -40 - Math.random() * c.height * 0.5,
+    vx: (Math.random()-0.5)*3, vy: 4+Math.random()*5,
+    rot: Math.random()*Math.PI*2, vrot: (Math.random()-0.5)*0.2,
+    size: 20+Math.random()*22, emoji: emojis[Math.floor(Math.random()*emojis.length)],
+    life:0, maxLife: 90+Math.random()*60
+  }));
+  let frame = 0;
+  (function draw() {
+    ctx.clearRect(0,0,c.width,c.height);
+    let alive = false;
+    stars.forEach(s => {
+      s.x+=s.vx; s.y+=s.vy; s.rot+=s.vrot; s.life++;
+      const a = s.life<20 ? s.life/20 : Math.max(0,1-(s.life-20)/(s.maxLife-20));
+      if (s.life < s.maxLife) alive = true;
+      ctx.save(); ctx.globalAlpha=a; ctx.translate(s.x,s.y); ctx.rotate(s.rot);
+      ctx.font = s.size+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(s.emoji, 0, 0); ctx.restore();
+    });
+    if (alive && ++frame < 250) requestAnimationFrame(draw);
+    else { ctx.clearRect(0,0,c.width,c.height); c.style.display='none'; }
+  })();
+}
+
+function checkGoal(kid, prev) {
+  if (prev < kid.goal && kid.stars >= kid.goal) {
+    setTimeout(() => { toast(`🎉 ${kid.name} reached their goal: ${kid.goalName||'Goal'}!`); shootingStars(); }, 200);
+  }
+}
+
+function render() {
+  const { view, selectedKid, kids, tasks } = state;
+  const kid = kids[selectedKid] || kids[0];
+  let h = '';
+
+  if (deferredPrompt) {
+    h += `<div class="install-banner">⭐ Add LittleStars to your home screen!<button onclick="installApp()">Install</button></div>`;
+  }
+
+  h += `<div class="header">
+    <div class="logo">⭐ Little<span>Stars</span></div>
+    <div class="view-tabs">
+      <button class="tab ${view==='tasks'?'active':''}" onclick="sv('tasks')">Tasks</button>
+      <button class="tab ${view==='history'?'active':''}" onclick="sv('history')">History</button>
+      <button class="tab ${view==='badges'?'active':''}" onclick="sv('badges')">Badges</button>
+      <button class="tab ${view==='parent'?'active':''}" onclick="sv('parent')"><i class="ti ti-settings"></i></button>
+    </div>
+  </div>`;
+
+  h += `<div class="kids-row">`;
+  kids.forEach((k,i) => {
+    const pct = Math.min(100, Math.round(k.stars/k.goal*100));
+    h += `<div class="kid-card ${i===selectedKid?'selected':''}" onclick="sk(${i})">
+      ${k.goalImg?`<img class="goal-img-small" src="${k.goalImg}" alt="goal"/>`:''}
+      <div class="kid-avatar" style="background:${k.color}">${k.avatar}</div>
+      <div class="kid-name">${k.name}</div>
+      <div class="kid-stars"><span class="star-count">⭐ ${k.stars}</span></div>
+      <div class="goal-bar-wrap"><div class="goal-bar" style="width:${pct}%"></div></div>
+      <div class="goal-label">${pct}% to ${k.goalName||'goal'}</div>
+    </div>`;
+  });
+  h += `<button class="add-kid-btn" onclick="om('kid')"><i class="ti ti-plus"></i> Add</button></div>`;
+
+  if (view === 'tasks') {
+    const pending = tasks.filter(t => t.status[selectedKid]==='pending');
+    if (pending.length) {
+      h += `<div class="section-header"><div class="section-title">Waiting for approval</div></div>`;
+      h += `<div class="tasks-grid">`;
+      pending.forEach(t => {
+        h += `<div class="task-card pending-approval">
+          <div class="task-emoji">${t.emoji}</div>
+          <div class="task-name">${t.name}</div>
+          <div class="task-stars-label">⭐ ${t.stars}</div>
+          <span class="badge-pill badge-pending">Pending</span>
+          <div class="task-actions">
+            <button class="approve-btn" onclick="approve(${t.id})"><i class="ti ti-check"></i> Approve</button>
+            <button class="reject-btn" onclick="reject(${t.id})"><i class="ti ti-x"></i></button>
+          </div>
+        </div>`;
+      });
+      h += `</div>`;
+    }
+    h += `<div class="section-header"><div class="section-title">Tasks for ${kid.name}</div>
+      <button class="add-btn" onclick="om('task')"><i class="ti ti-plus"></i> Add</button></div>`;
+    h += `<div class="tasks-grid">`;
+    tasks.filter(t => t.status[selectedKid]!=='pending').forEach(t => {
+      const done = t.status[selectedKid]==='done';
+      h += `<div class="task-card ${done?'done':''}">
+        <div class="task-emoji">${t.emoji}</div>
+        <div class="task-name">${t.name}</div>
+        <div class="task-stars-label">⭐ ${t.stars}</div>
+        ${done ? `<span class="badge-pill badge-done"><i class="ti ti-check"></i> Done!</span>`
+          : `<button class="check-btn" onclick="done(${t.id})"><i class="ti ti-check"></i> Done!</button>`}
+      </div>`;
+    });
+    h += `</div>`;
+  }
+
+  if (view === 'history') {
+    h += `<div class="section-header"><div class="section-title">${kid.name}'s history</div></div>`;
+    if (!kid.history.length) { h += `<p class="empty">No stars yet!</p>`; }
+    else kid.history.forEach(e => {
+      h += `<div class="history-item">
+        <div><div>${e.task}</div><div class="hi-date">${e.date}</div></div>
+        <div class="hi-stars">+${e.stars} ⭐</div>
+      </div>`;
+    });
+  }
+
+  if (view === 'badges') {
+    h += `<div class="section-header"><div class="section-title">${kid.name}'s badges</div></div>`;
+    [
+      {icon:'🌟',title:'First star!',desc:'Earned your first star',earned:kid.stars>=1},
+      {icon:'🔥',title:'On a roll',desc:'Completed 3+ tasks',earned:kid.history.length>=3},
+      {icon:'🏆',title:'Star collector',desc:'Earned 10+ stars',earned:kid.stars>=10},
+      {icon:'🎯',title:'Goal getter',desc:'Reached a goal!',earned:kid.stars>=kid.goal},
+      {icon:'🌈',title:'Super helper',desc:'All tasks done today',earned:tasks.every(t=>t.status[selectedKid]==='done')},
+    ].forEach(b => {
+      h += `<div class="achievement-card" style="opacity:${b.earned?1:0.3}">
+        <div class="achievement-icon">${b.icon}</div>
+        <div><div class="achievement-title">${b.title}</div><div class="achievement-desc">${b.earned?b.desc:'???'}</div></div>
+      </div>`;
+    });
+  }
+
+  if (view === 'parent') {
+    h += `<div class="section-header"><div class="section-title">Parent controls</div></div>`;
+    kids.forEach((k,i) => {
+      h += `<div class="parent-card">
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${k.goalImg?`<img src="${k.goalImg}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;"/>`:''}
+          <div style="font-size:20px">${k.avatar}</div>
+          <div><div style="font-weight:600;font-size:14px">${k.name}</div><div style="font-size:12px;color:var(--color-text2)">⭐ ${k.stars}/${k.goal} — ${k.goalName||'Goal'}</div></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="add-btn" onclick="addStar(${i})"><i class="ti ti-plus"></i></button>
+          <button class="add-btn" onclick="rmStar(${i})"><i class="ti ti-minus"></i></button>
+          <button class="add-btn" onclick="ek(${i})"><i class="ti ti-edit"></i></button>
+        </div>
+      </div>`;
+    });
+    h += `<div class="section-header" style="margin-top:1rem"><div class="section-title">Tasks</div>
+      <button class="add-btn" onclick="om('task')"><i class="ti ti-plus"></i> Add</button></div>`;
+    tasks.forEach(t => {
+      h += `<div class="history-item">
+        <div><div>${t.emoji} ${t.name}</div><div class="hi-date">⭐ ${t.stars} stars</div></div>
+        <button class="reject-btn" onclick="delTask(${t.id})"><i class="ti ti-trash"></i></button>
+      </div>`;
+    });
+  }
+
+  if (modal === 'kid' || modal === 'editkid') {
+    const ed = modal==='editkid';
+    const d = ed ? editKid : newKid;
+    const key = ed ? 'editKid' : 'newKid';
+    h += `<div class="modal-overlay"><div class="modal">
+      <h3>${ed?'Edit':'Add'} child</h3>
+      <div class="field-label">Name</div>
+      <input placeholder="Name" value="${d.name}" oninput="${key}.name=this.value"/>
+      <div class="field-label">Avatar</div>
+      <div class="avatar-row">${AVATARS.map(a=>`<span style="font-size:22px;cursor:pointer;opacity:${d.avatar===a?1:0.3}" onclick="${key}.avatar='${a}';render()">${a}</span>`).join('')}</div>
+      <div class="field-label">Star goal</div>
+      <input type="number" min="1" placeholder="e.g. 20" value="${d.goal}" oninput="${key}.goal=+this.value"/>
+      <div class="field-label">Goal name</div>
+      <input placeholder="e.g. New toy" value="${d.goalName}" oninput="${key}.goalName=this.value"/>
+      <div class="field-label">Goal image (optional)</div>
+      ${d.goalImg?`<img class="goal-preview" src="${d.goalImg}" alt="preview"/>`:''}
+      <div class="upload-area" onclick="document.getElementById('img-up').click()">
+        <i class="ti ti-photo"></i> ${d.goalImg?'Change':'Upload'} reward photo
+      </div>
+      <input type="file" id="img-up" accept="image/*" style="display:none" onchange="handleImg(event,'${key}')"/>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="cm()">Cancel</button>
+        <button class="btn-primary" onclick="${ed?'saveEdit()':'saveKid()'}">${ed?'Save':'Add child'}</button>
+      </div>
+    </div></div>`;
+  }
+
+  if (modal === 'task') {
+    h += `<div class="modal-overlay"><div class="modal">
+      <h3>Add task</h3>
+      <input placeholder="Task name" value="${newTask.name}" oninput="newTask.name=this.value"/>
+      <input placeholder="Emoji e.g. 🦷" value="${newTask.emoji}" oninput="newTask.emoji=this.value"/>
+      <input type="number" min="1" max="10" placeholder="Stars" value="${newTask.stars}" oninput="newTask.stars=+this.value"/>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="cm()">Cancel</button>
+        <button class="btn-primary" onclick="saveTask()">Add task</button>
+      </div>
+    </div></div>`;
+  }
+
+  document.getElementById('app').innerHTML = h;
+}
+
+// --- actions ---
+function sv(v) { state.view=v; render(); }
+function sk(i) { state.selectedKid=i; render(); }
+function om(m) { modal=m; render(); }
+function cm() { modal=null; render(); }
+function ek(i) { editKidIdx=i; editKid={...state.kids[i]}; modal='editkid'; render(); }
+
+function done(id) {
+  state.tasks.find(t=>t.id===id).status[state.selectedKid]='pending';
+  save(); toast('Submitted! Waiting for approval ✅'); render();
+}
+function approve(id) {
+  const t = state.tasks.find(t=>t.id===id);
+  const kid = state.kids[state.selectedKid];
+  t.status[state.selectedKid]='done';
+  const prev = kid.stars; kid.stars += t.stars;
+  kid.history.unshift({task:t.name, stars:t.stars, date:'Today'});
+  checkGoal(kid, prev); save(); toast(`⭐ +${t.stars} stars for ${kid.name}!`); render();
+}
+function reject(id) {
+  state.tasks.find(t=>t.id===id).status[state.selectedKid]=undefined;
+  save(); toast('Sent back — try again!'); render();
+}
+function delTask(id) { state.tasks=state.tasks.filter(t=>t.id!==id); save(); toast('Task removed'); render(); }
+function addStar(i) { const prev=state.kids[i].stars; state.kids[i].stars++; checkGoal(state.kids[i],prev); save(); toast(`⭐ Bonus star for ${state.kids[i].name}!`); render(); }
+function rmStar(i) { if(state.kids[i].stars>0){state.kids[i].stars--; save(); render();} }
+
+function saveKid() {
+  if (!newKid.name.trim()) return;
+  state.kids.push({...newKid, name:newKid.name.trim(), color:COLORS[state.kids.length%COLORS.length], stars:0, history:[]});
+  newKid=emptyKid(); modal=null; save(); toast(`${state.kids[state.kids.length-1].name} added!`); render();
+}
+function saveEdit() {
+  if (!editKid.name.trim()) return;
+  state.kids[editKidIdx]={...state.kids[editKidIdx],...editKid};
+  modal=null; save(); toast('Saved!'); render();
+}
+function saveTask() {
+  if (!newTask.name.trim()) return;
+  const id = Math.max(0,...state.tasks.map(t=>t.id))+1;
+  state.tasks.push({id, name:newTask.name.trim(), emoji:newTask.emoji||'⭐', stars:newTask.stars||1, status:{}});
+  newTask=emptyTask(); modal=null; save(); toast('Task added!'); render();
+}
+function handleImg(e, key) {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => { window[key].goalImg=ev.target.result; render(); };
+  r.readAsDataURL(f);
+}
+
+// PWA install
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt=e; render(); });
+window.addEventListener('appinstalled', () => { deferredPrompt=null; render(); });
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt=null; render(); });
+}
+
+// Service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(console.error);
+}
+
+load(); render();
+</script>
+</body>
+</html>
